@@ -1,0 +1,30 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "Airbnb listings API",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js",
+    "check": "node --check index.js && node --check controllers/booking.controller.js && node --check model/booking.model.js && node --check routes/booking.route.js && node --check config/db.js && node --check config/cloudinary.js && node --check config/token.js && node --check controllers/auth.controller.js && node --check controllers/listing.controller.js && node --check controllers/user.controller.js && node --check middleware/isAuth.js && node --check middleware/multer.js && node --check model/listing.model.js && node --check model/user.model.js && node --check routes/auth.route.js && node --check routes/listing.route.js && node --check routes/user.route.js",
+    "test": "npm run check"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.3",
+    "multer": "^2.3.0",
+    "nodemon": "^3.1.11"
+  }
+}

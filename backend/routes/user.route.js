@@ -1,0 +1,10 @@
+import express from "express";
+import isAuth from "../middleware/isAuth.js";
+import { getCurrentUser, updateProfile } from "../controllers/user.controller.js";
+import upload from "../middleware/multer.js";
+import { updateAvatar } from "../controllers/avatar.controller.js";
+const router = express.Router();
+router.patch("/avatar", isAuth, upload.single("avatar"), updateAvatar);
+router.get("/currentuser", isAuth, getCurrentUser);
+router.patch("/profile", isAuth, updateProfile);
+export default router;

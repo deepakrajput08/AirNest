@@ -1,0 +1,11 @@
+import express from "express";
+import isAuth from "../middleware/isAuth.js";
+import { cancelBooking, createBooking, getBookingById, getMyBookings, getHostBookings } from "../controllers/booking.controller.js";
+const router = express.Router();
+router.use(isAuth);
+router.post("/", createBooking);
+router.get("/my-bookings", getMyBookings);
+router.get("/host-bookings", getHostBookings);
+router.get("/:bookingId", getBookingById);
+router.patch("/:bookingId/cancel", cancelBooking);
+export default router;

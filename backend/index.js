@@ -1,4 +1,4 @@
-
+import { fileURLToPath } from "node:url";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -46,6 +46,13 @@ app.use("/api/user", userRouter);
 app.use("/api/listing", listingRouter);
 app.use("/api/booking", bookingRouter);
 app.use("/api/ai", aiRouter);
+
+const dist = fileURLToPath(new URL("../frontend/dist", import.meta.url));
+app.use(express.static(dist));
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api")) return next();
+  res.sendFile("index.html", { root: dist }, (error) => error && next());
+});
 
 app.use((_req, res) => {
   res.status(404).json({ message: "Route not found" });

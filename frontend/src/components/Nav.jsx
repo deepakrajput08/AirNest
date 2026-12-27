@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiSearch, FiMenu, FiUser, FiGlobe } from "react-icons/fi";
+import { FiSearch, FiMenu, FiUser } from "react-icons/fi";
 import { MdWhatshot, MdOutlinePool, MdBedroomParent } from "react-icons/md";
 import { GiFamilyHouse, GiWoodCabin } from "react-icons/gi";
 import { BiBuildingHouse } from "react-icons/bi";

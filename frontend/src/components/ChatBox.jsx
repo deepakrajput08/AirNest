@@ -2,10 +2,12 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { FiMessageCircle, FiX, FiImage, FiSend } from "react-icons/fi";
+import { userDataContext } from "../context/userDataContext";
 import { authDataContext } from "../context/authDataContext";
 
 export default function ChatBox() {
   const { serverUrl } = useContext(authDataContext);
+  const { userData } = useContext(userDataContext);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
@@ -17,14 +19,14 @@ export default function ChatBox() {
 
   const send = async (e) => {
     e.preventDefault();
-    if (busy || (!text.trim() && !image)) return;
+    if (!userData || busy || (!text.trim() && !image)) return;
     const data = new FormData();
     data.append("message", text);
     data.append("history", JSON.stringify(messages.map(({ role, text }) => ({ role, text }))));
     if (image) data.append("image", image);
     setBusy(true); setError("");
     try {
-      const res = await axios.post(`${serverUrl}/api/ai/chat`, data);
+      const res = await axios.post(`${serverUrl}/api/ai/chat`, data, { withCredentials: true });
       setMessages((m) => [...m,
         { role: "user", text: text || "📷 Photo" },
         { role: "model", text: res.data.reply, listings: res.data.listings }]);
@@ -43,6 +45,7 @@ export default function ChatBox() {
         {m.listings?.map((l) => <Link key={l._id} to={`/listing/${l._id}`} className="chat-stay">
           <img src={l.image1} alt="" /><span>{l.title}<br />{l.city}, ₹{l.rent}/night</span></Link>)}
       </div>)}
+      {!userData && <p className="chat-msg"><Link to="/login">Chat karne ke liye log in karein →</Link></p>}
       {busy && <p className="chat-msg">Soch raha hoon…</p>}
       {error && <p className="alert-error">{error}</p>}
       <div ref={end} />
@@ -52,7 +55,7 @@ export default function ChatBox() {
       <label aria-label="Attach photo"><FiImage /><input type="file" hidden accept="image/jpeg,image/png,image/webp"
         onChange={(e) => { setImage(e.target.files[0] || null); e.target.value = ""; }} /></label>
       <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Goa mein 3000 ke andar…" maxLength={1000} />
-      <button disabled={busy} aria-label="Send"><FiSend /></button>
+      <button disabled={busy || !userData} aria-label="Send"><FiSend /></button>
     </form>
   </section>;
 }

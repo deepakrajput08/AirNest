@@ -9,6 +9,7 @@ export default function ListingCard({ listing, onDelete }) {
       <p className="muted">{listing.city}{listing.landmark ? ` · ${listing.landmark}` : ""}</p><p className="muted">{listing.maxGuests || 2} guests · {listing.bedrooms || 1} bedroom</p>
       <p className="listing-price">₹{Number(listing.rent).toLocaleString("en-IN")} <span>/ night</span></p>
       <button type="button" className="save-btn" onClick={() => toggle(listing._id)}>{saved.includes(listing._id) ? "♥ Saved" : "♡ Save"}</button>
+      {onDelete && <Link className="save-btn" to={`/edit-listing/${listing._id}`}>Edit listing</Link>}
       {onDelete && <button className="text-danger" type="button" onClick={() => onDelete(listing._id)}>Delete listing</button>}
     </div>
   </article>;

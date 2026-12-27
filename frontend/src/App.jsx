@@ -2,6 +2,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { userDataContext } from "./context/userDataContext";
 import ChatBox from "./components/ChatBox";
+import EditListing from "./pages/editListing";
 import Home from "./pages/home";
 import Login from "./pages/login";
 import SignUp from "./pages/signUp";
@@ -40,6 +41,7 @@ export default function App() {
     <Route path="/listing/:listingId" element={<ListingDetail />} />
     <Route element={<ProtectedRoute />}>
       <Route path="/list-your-home" element={<CreateListing />} />
+      <Route path="/edit-listing/:listingId" element={<EditListing />} />
       <Route path="/my-listings" element={<MyListings />} />
       <Route path="/booking/:listingId" element={<BookingPage />} />
       <Route path="/my-bookings" element={<MyBookings />} />

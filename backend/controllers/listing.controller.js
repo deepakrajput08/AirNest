@@ -120,7 +120,9 @@ export const getListings = async (req, res) => {
       query = Listing.find(filters);
     }
     const sortOptions = sort === "price-low" ? { rent: 1 } : sort === "price-high" ? { rent: -1 } : sort === "oldest" ? { createdAt: 1 } : { createdAt: -1 };
-    const listings = await populateHost(query).sort(sortOptions).limit(100).lean();
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 100));
+    const listings = await populateHost(query).sort({ ...sortOptions, _id: 1 }).skip((page - 1) * limit).limit(limit).lean();
     return res.status(200).json(listings);
   } catch (error) {
     return res.status(500).json({ message: "Unable to get listings" });

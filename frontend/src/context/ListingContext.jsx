@@ -65,10 +65,11 @@ const ListingContext = ({ children }) => {
   };
 
   const getListings = useCallback(async (filters = {}) => {
-    setIsLoading(true);
+    const more = filters.page > 1;
+    if (!more) setIsLoading(true);
     try {
       const result = await axios.get(`${serverUrl}/api/listing`, { params: filters });
-      setListings(result.data);
+      setListings((current) => (more ? [...current, ...result.data] : result.data));
       return result.data;
     } finally {
       setIsLoading(false);

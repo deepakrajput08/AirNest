@@ -5,6 +5,14 @@ import Listing from "../model/listing.model.js";
 const validId = (id) => mongoose.isValidObjectId(id);
 const day = 24 * 60 * 60 * 1000;
 
+// Ek listing ki bookings ek-ek karke banti hain, taaki double booking na ho (single server ke liye)
+const queues = new Map();
+const oneAtATime = (key, task) => {
+  const run = (queues.get(key) || Promise.resolve()).then(task);
+  queues.set(key, run.catch(() => {}));
+  return run;
+};
+
 export const createBooking = async (req, res) => {
   try {
     const { listingId, checkIn, checkOut, guests = 1 } = req.body;
@@ -22,10 +30,13 @@ export const createBooking = async (req, res) => {
     if (!listing) return res.status(404).json({ message: "Listing not found" });
     if (String(listing.host) === String(req.userId)) return res.status(403).json({ message: "You cannot book your own listing" });
     if (Number(guests) > (listing.maxGuests || 8)) return res.status(400).json({ message: `This stay allows up to ${listing.maxGuests || 8} guests` });
-    const conflict = await Booking.findOne({ listing: listingId, status: "confirmed", checkIn: { $lt: end }, checkOut: { $gt: start } });
-    if (conflict) return res.status(409).json({ message: "These dates are already booked. Please choose different dates." });
     const nights = Math.ceil((end - start) / day);
-    const booking = await Booking.create({ listing: listing._id, guest: req.userId, host: listing.host, checkIn: start, checkOut: end, guests: Number(guests), nights, pricePerNight: listing.rent, totalPrice: nights * listing.rent });
+    const booking = await oneAtATime(String(listing._id), async () => {
+    const conflict = await Booking.findOne({ listing: listingId, status: "confirmed", checkIn: { $lt: end }, checkOut: { $gt: start } });
+    if (conflict) return null;
+    return Booking.create({ listing: listing._id, guest: req.userId, host: listing.host, checkIn: start, checkOut: end, guests: Number(guests), nights, pricePerNight: listing.rent, totalPrice: nights * listing.rent });
+    });
+    if (!booking) return res.status(409).json({ message: "These dates are already booked. Please choose different dates." });
     return res.status(201).json(await booking.populate([{ path: "listing" }, { path: "guest", select: "name email" }, { path: "host", select: "name" }]));
   } catch (error) {
     return res.status(500).json({ message: "Unable to create booking" });

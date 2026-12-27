@@ -18,7 +18,7 @@ export default function Home() {
   const load = useCallback(async (next = filters) => { setError(""); try { const params = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== "")); await getListings(params); } catch (e) { setError(e.response?.data?.message || "We couldn't load stays. Please try again."); } }, [filters, getListings]);
   useEffect(() => { load(filters); }, []);
   const update = (key, value) => setFilters((old) => ({ ...old, [key]: value }));
-  const searchFromNav = (text, category) => { const next = { ...filters, ...(text !== undefined ? { city: text } : {}), ...(category ? { category: category === "Trending" ? "" : category } : {}) }; setFilters(next); load(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const searchFromNav = (text, category) => { const next = { ...filters, ...(text !== undefined && (!category || text) ? { city: text } : {}), ...(category ? { category: category === "Trending" ? "" : category } : {}) }; setFilters(next); load(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const submit = (e) => { e.preventDefault(); load(); setShowFilters(false); };
   const reset = () => { const empty = { city: "", category: "", minPrice: "", maxPrice: "", guests: "", checkIn: "", checkOut: "", sort: "newest" }; setFilters(empty); load(empty); };
   return <div className="app-shell"><Nav onSearch={searchFromNav} activeCategory={filters.category} />

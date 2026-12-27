@@ -28,6 +28,14 @@ function UserContext({ children }) {
       isMounted = false;
     };
   }, [serverUrl]);
+  // Session khatam ho jaaye (401) to UI bhi logout ho jaaye
+  useEffect(() => {
+    const id = axios.interceptors.response.use((response) => response, (error) => {
+      if (error.response?.status === 401) setUserData(null);
+      return Promise.reject(error);
+    });
+    return () => axios.interceptors.response.eject(id);
+  }, []);
   const value = {
     userData,
     setUserData,

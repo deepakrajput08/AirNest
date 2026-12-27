@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   bio: { type: String, default: "", maxlength: 500 },
   avatar: { type: String, default: "" },
   avatarPublicId: { type: String, default: "" },
+  tokenVersion: { type: Number, default: 0 },
   role: { type: String, enum: ["guest", "host", "admin"], default: "guest" },
   listings: [{ type: mongoose.Schema.Types.ObjectId, ref: "Listing" }],
   bookings: [{ type: mongoose.Schema.Types.ObjectId, ref: "Booking" }],

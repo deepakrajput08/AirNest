@@ -97,6 +97,7 @@ export const addListing = async (req, res) => {
     if (uploadedImages.length > 0) {
       await removeCloudinaryImages(uploadedImages.map((image) => image.publicId)).catch(() => {});
     }
+    if (error.name === "ValidationError") return res.status(400).json({ message: error.message });
     return res.status(500).json({ message: "Unable to create listing" });
   }
 };
@@ -104,12 +105,12 @@ export const addListing = async (req, res) => {
 export const getListings = async (req, res) => {
   try {
     const filters = {};
-    const { city, category, minPrice, maxPrice, guests, checkIn, checkOut, sort } = req.query;
+    const { city, category, minPrice, maxPrice, guests, checkIn, checkOut, sort } = Object.fromEntries(Object.entries(req.query).filter(([, value]) => typeof value === "string"));
     if (city?.trim()) filters.$or = [
       { city: new RegExp(city.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") },
       { landmark: new RegExp(city.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") },
     ];
-    if (category?.trim() && category.toLowerCase() !== "trending") filters.category = new RegExp(`^${category.trim()}$`, "i");
+    if (category?.trim() && category.toLowerCase() !== "trending") filters.category = new RegExp(`^${category.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
     if (minPrice || maxPrice) filters.rent = { ...(minPrice ? { $gte: Number(minPrice) } : {}), ...(maxPrice ? { $lte: Number(maxPrice) } : {}) };
     if (guests) filters.maxGuests = { $gte: Number(guests) };
     let query = Listing.find(filters);
@@ -198,6 +199,8 @@ export const deleteListing = async (req, res) => {
   if (!isValidListingId(req.params.listingId)) return res.status(400).json({ message: "Invalid listing id" });
 
   try {
+    const owned = await Listing.exists({ _id: req.params.listingId, host: req.userId });
+    if (!owned) return res.status(404).json({ message: "Listing not found" });
     const hasUpcomingBookings = await Booking.exists({ listing: req.params.listingId, status: "confirmed", checkOut: { $gt: new Date() } });
     if (hasUpcomingBookings) return res.status(409).json({ message: "This listing has confirmed upcoming bookings and cannot be deleted yet" });
     const listing = await Listing.findOneAndDelete({ _id: req.params.listingId, host: req.userId });

@@ -10,7 +10,7 @@ const categories = ["Villa", "Farm House", "Pool House", "Rooms", "Flat", "PG", 
 
 const CreateListing = () => {
   const navigate = useNavigate();
-  const { userData, isUserLoading } = useContext(userDataContext);
+  const { userData, setUserData, isUserLoading } = useContext(userDataContext);
   const {
     title, setTitle, description, setDescription, rent, setRent, city, setCity,
     landmark, setLandmark, category, setCategory, maxGuests, setMaxGuests, setBackEndImage1, setBackEndImage2,
@@ -54,6 +54,7 @@ const CreateListing = () => {
     setMessage("");
     try {
       await handleAddListing();
+      setUserData((user) => ({ ...user, role: "host" }));
       navigate("/my-listings");
     } catch (requestError) {
       setMessage(requestError.response?.data?.message || requestError.message || "Unable to create listing");
@@ -86,10 +87,10 @@ const CreateListing = () => {
         <form onSubmit={handleSubmit} className="mt-8 space-y-6 rounded-2xl bg-white p-6 shadow-sm">
           {message && <p className="rounded-lg bg-red-50 p-3 text-red-700">{message}</p>}
           <label className="block text-sm font-medium text-gray-700">Title
-            <input required value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" placeholder="Cozy apartment near the metro" />
+            <input required maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" placeholder="Cozy apartment near the metro" />
           </label>
           <label className="block text-sm font-medium text-gray-700">Description
-            <textarea required value={description} onChange={(event) => setDescription(event.target.value)} className="mt-1 min-h-28 w-full rounded-lg border border-gray-300 px-3 py-2" placeholder="Tell guests what makes your property special" />
+            <textarea required maxLength={3000} value={description} onChange={(event) => setDescription(event.target.value)} className="mt-1 min-h-28 w-full rounded-lg border border-gray-300 px-3 py-2" placeholder="Tell guests what makes your property special" />
           </label>
           <button type="button" onClick={writeDescription} disabled={writing} className="text-sm text-red-600 underline">{writing ? "Writing…" : "✨ Write description with AI"}</button>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -118,7 +119,7 @@ const CreateListing = () => {
               {[0, 1, 2].map((index) => (
                 <label key={index} className="flex h-40 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50 text-center text-sm text-gray-500 hover:border-red-400">
                   {previews[index] ? <img src={previews[index]} alt={`Listing preview ${index + 1}`} className="h-full w-full object-cover" /> : `Add photo ${index + 1}`}
-                  <input required type="file" accept="image/*" onChange={(event) => setImage(index, event.target.files?.[0])} className="hidden" />
+                  <input required type="file" accept="image/*" onChange={(event) => setImage(index, event.target.files?.[0])} className="sr-only" />
                 </label>
               ))}
             </div>

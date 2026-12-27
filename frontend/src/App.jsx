@@ -28,8 +28,9 @@ function HostRoute() {
 }
 function GuestRoute({ children }) {
   const { userData, isUserLoading } = useContext(userDataContext);
+  const location = useLocation();
   if (isUserLoading) return <div className="page-loading"><span className="spinner" />Loading…</div>;
-  return userData ? <Navigate to="/" replace /> : children;
+  return userData ? <Navigate to={location.state?.from?.pathname || "/"} replace /> : children;
 }
 export default function App() {
   return <><ChatBox /><Routes>

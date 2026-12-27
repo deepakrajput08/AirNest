@@ -58,7 +58,7 @@ export default function Home() {
       </form>}
       {error && <div className="alert-error">{error}</div>}
       {isLoading ? <div className="listing-grid">{Array.from({ length: 8 }).map((_, i) => <div className="skeleton-card" key={i}><div /><span /><span /></div>)}</div> : shown.length ? <div className="listing-grid">{shown.map((listing) => <ListingCard key={listing._id} listing={listing} />)}</div> : <div className="empty-state"><div>⌂</div><h3>No stays found</h3><p>Try another destination or clear some filters to see more places.</p><button className="button-primary" onClick={reset}>Clear filters</button></div>}
-    {hasMore && !isLoading && <button className="button-ghost" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Loading…" : "Load more"}</button>}
+    {hasMore && !isLoading && <button className="button-ghost" style={{ display: "flex", width: "fit-content", margin: "32px auto" }} disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Loading…" : "Load more"}</button>}
     </main><footer className="site-footer"><span>© 2026 Airnest</span><span>Made for the love of travel</span><span><FiGlobe /> India · English · ₹ INR</span></footer>
   </div>;
 }
